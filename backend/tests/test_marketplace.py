@@ -215,3 +215,99 @@ async def test_plugin_filter_by_category():
             data = resp.json()
             assert data["total"] == 1
             assert data["items"][0]["category"] == "desktop"
+
+
+
+@pytest.mark.asyncio
+async def test_plugin_export():
+    """Test exporting all plugins as JSON collection via POST."""
+    from app.core.database import init_db
+    await truncate_plugins()
+    await init_db()
+
+    mock_settings = Settings(
+        APP_ENV="development",
+        DEMO_MODE="true",
+    )
+    with patch("app.core.config.get_settings", return_value=mock_settings):
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
+
+            # Create a plugin first
+            plugin_payload = {
+                "name": "Export Test Plugin",
+                "description": "A plugin for export testing",
+                "harness": "claude-code",
+                "category": "web",
+                "tags": ["api", "demo"],
+                "install_command": "npm install export-test",
+                "author": "Test Author",
+                "stars": 1,
+            }
+            resp = await client.post("/api/v1/plugins", json=plugin_payload)
+            assert resp.status_code == 201
+
+            # Export all plugins via POST
+            resp = await client.post("/api/v1/plugins/export")
+            assert resp.status_code == 200
+            data = resp.json()
+            assert isinstance(data, list)
+            assert len(data) >= 1
+            # Check the plugin we created is in the export
+            names = [p["name"] for p in data]
+            assert "Export Test Plugin" in names
+
+@pytest.mark.asyncio
+async def test_plugin_import():
+    """Test importing plugins from JSON collection via POST."""
+    from app.core.database import init_db
+    await truncate_plugins()
+    await init_db()
+
+    mock_settings = Settings(
+        APP_ENV="development",
+        DEMO_MODE="true",
+    )
+    with patch("app.core.config.get_settings", return_value=mock_settings):
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
+
+            # Import plugins
+            import_data = {
+                "plugins": [
+                    {
+                        "name": "Imported Plugin 1",
+                        "description": "First imported plugin",
+                        "harness": "cursor",
+                        "category": "desktop",
+                        "tags": ["tool", "imported"],  # Will be JSON-serialized by the endpoint
+                        "install_command": "pip install imported-1",
+                        "author": "Importer",
+                        "stars": 5,
+                    },
+                    {
+                        "name": "Imported Plugin 2",
+                        "description": "Second imported plugin",
+                        "harness": "opencode",
+                        "category": "web",
+                        "tags": ["script"],  # Will be JSON-serialized by the endpoint
+                        "install_command": "npm install imported-2",
+                        "author": "Importer",
+                        "stars": 3,
+                    },
+                ]
+            }
+            resp = await client.post("/api/v1/plugins/import", json=import_data)
+            assert resp.status_code == 200
+            data = resp.json()
+            assert data["imported"] == 2
+            assert "Imported Plugin 1" in data["names"]
+            assert "Imported Plugin 2" in data["names"]
+
+            # Verify plugins are queryable via list
+            resp = await client.get("/api/v1/plugins")
+            assert resp.status_code == 200
+            list_data = resp.json()
+            assert list_data["total"] >= 2
