@@ -38,7 +38,7 @@ Tests: `backend/tests/test_auth.py`
 
 ### marketplace-core — Plugin Marketplace Core Domain Engine
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - CRUD for plugins (harness, category, install command)
@@ -48,7 +48,7 @@ Acceptance:
 
 Implementation: `backend/app/models/plugin.py`, `backend/app/api/v1/plugins.py`, `backend/tests/test_marketplace.py`
 
-Tests: `backend/tests/test_marketplace.py::test_plugin_crud`, `backend/tests/test_marketplace.py::test_plugin_search`, `backend/tests/test_marketplace.py::test_plugin_filter_by_harness`, `backend/tests/test_marketplace.py::test_plugin_filter_by_category`
+Tests: `backend/tests/test_marketplace.py::test_plugin_crud`, `backend/tests/test_marketplace.py::test_plugin_search`, `backend/tests/test_marketplace.py::test_plugin_filter_by_harness`, `backend/tests/test_marketplace.py::test_plugin_filter_by_category`, `backend/tests/test_marketplace.py::test_plugin_export`, `backend/tests/test_marketplace.py::test_plugin_import`
 
 ### skill-audit-engine — Skill Audit Engine (Static Analysis)
 

@@ -1,6 +1,25 @@
 # Changelog
 
+## 1.7.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.6.0 — work-in-progress checkpoint
+
+## 1.7.0 — work-in-progress checkpoint
+
+### Added
+- Plugin Marketplace Core Domain Engine: CRUD operations for plugins with harness, category, and install command
+- Search and filter plugins by harness, category, and tags
+- Plugin detail view with install instructions
+- Export/import plugin collections via API endpoints
+
+### Changed
+- Refactored plugin API routes to use POST method for export/import (avoids FastAPI route matching conflicts with {plugin_id} parameter)
+- Updated plugin model with proper tags JSON serialization
+
+### Fixed
+- Resolved FastAPI route matching issue where GET paths under /api/v1/plugins/ were being matched to {plugin_id} parameter route
 
 Partial code published for continued development. Known issues: STATUS.md.
 

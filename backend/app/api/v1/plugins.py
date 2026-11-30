@@ -149,6 +149,60 @@ async def create_plugin(
     return PluginResponse.model_validate(db_plugin)
 
 
+
+
+@router.post("/plugins/export", response_model=list[PluginResponse])
+async def export_plugins(
+    session: AsyncSession = Depends(get_session),
+    user=Depends(require_role("operator")),
+):
+    """Export all plugins as a JSON collection."""
+    result = await session.execute(select(Plugin))
+    plugins = result.scalars().all()
+    return [PluginResponse.model_validate(plugin) for plugin in plugins]
+
+@router.post("/plugins/import", response_model=dict)
+async def import_plugins(
+    import_data: dict,
+    session: AsyncSession = Depends(get_session),
+    user=Depends(require_role("admin")),
+):
+    """Import plugins from a JSON collection.
+    
+    Expected format: {"plugins": [PluginBase dicts]}
+    """
+    from app.models.plugin import Plugin
+    import json
+    plugins_data = import_data.get("plugins", [])
+    created = []
+    for pdata in plugins_data:
+        required = ["name", "description", "harness", "category", "tags", "install_command", "author"]
+        if not all(k in pdata for k in required):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Missing required fields: {required}",
+            )
+        valid_harness = ["claude-code", "codex", "cursor", "opencode", "copilot", "antigravity", "pi"]
+        if pdata["harness"].lower() not in valid_harness:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid harness. Must be one of: {valid_harness}",
+            )
+        tags_json = json.dumps(pdata.get("tags", []))
+        plugin = Plugin(
+            name=pdata["name"],
+            description=pdata["description"],
+            harness=pdata["harness"].lower(),
+            category=pdata["category"],
+            tags=tags_json,
+            install_command=pdata["install_command"],
+            author=pdata["author"],
+            stars=pdata.get("stars", 0),
+        )
+        session.add(plugin)
+        created.append(pdata["name"])
+    await session.commit()
+    return {"imported": len(created), "names": created}
 @router.get("/plugins/{plugin_id}", response_model=PluginResponse)
 async def get_plugin(
     plugin_id: int,
