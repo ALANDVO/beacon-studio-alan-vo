@@ -59,6 +59,52 @@ def check_missing_files(skill_path: Path, frontmatter: dict) -> list[str]:
     return missing
 
 
+def _detect_overlapping_descriptions(frontmatter: dict, body: str) -> list[str]:
+    """Detect overlapping or redundant description phrases.
+
+    Looks for:
+    1. Common filler phrases that indicate a templated/vague description
+    2. Description that merely lists allowed-tools rather than describing
+       the skill's actual purpose (high overlap between description words
+       and allowed-tools tokens)
+    """
+    issues: list[str] = []
+    desc = frontmatter.get("description", "")
+    if not desc:
+        return issues
+
+    desc_lower = desc.lower()
+
+    # Check for common filler/templated phrases
+    filler_phrases = [
+        "a tool that", "an extension for", "provides the ability to",
+        "allows you to", "enables you to", "helps you to",
+    ]
+    for phrase in filler_phrases:
+        if phrase in desc_lower:
+            issues.append(f"Filler phrase detected: '{phrase.strip()}'")
+            break  # one match per category is enough
+
+    # Check if description overlaps significantly with allowed-tools content.
+    # If >20% of description words are also allowed-tools tokens, the description
+    # is likely just restating the allowed-tools list rather than describing
+    # the skill's purpose.
+    allowed = frontmatter.get("allowed-tools", "")
+    if allowed:
+        allowed_tokens = [t.strip().lower() for t in allowed.split() if t.strip()]
+        desc_words = set(desc_lower.split())
+        allowed_set = set(allowed_tokens)
+        overlap = desc_words & allowed_set
+        overlap_ratio = len(overlap) / len(desc_words) if desc_words else 0.0
+        if overlap_ratio > 0.20:  # >20% of description words are tool names
+            issues.append(
+                f"Description overlaps with allowed-tools "
+                f"({len(overlap)} of {len(desc_words)} words shared)"
+            )
+
+    return issues
+
+
 def audit_skill(skill_dir: Path) -> SkillAuditResult:
     """Audit a single skill directory."""
     skill_md = skill_dir / "SKILL.md"
@@ -99,6 +145,9 @@ def audit_skill(skill_dir: Path) -> SkillAuditResult:
             suggested_fix="Add allowed-tools frontmatter with space-delimited tool names",
             confidence=0.8,
         ))
+
+    # Detect overlapping/vague description phrases
+    overlapping = _detect_overlapping_descriptions(frontmatter, body)
 
     return SkillAuditResult(
         skill_name=frontmatter.get("name", skill_dir.name),
