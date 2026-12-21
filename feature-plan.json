@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_feature": "marketplace-core",
+  "current_feature": "skill-audit-engine",
   "features": [
     {
       "id": "project-skeleton",
@@ -81,15 +81,19 @@
     {
       "id": "skill-audit-engine",
       "title": "Skill Audit Engine (Static Analysis)",
-      "status": "planned",
+      "status": "done",
       "acceptance": [
         "Parses SKILL.md frontmatter and body",
         "Detects overlapping/vague descriptions",
         "Reports context cost estimates",
         "Flags missing files referenced in skill"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "backend/app/services/audit.py - parse_skill_frontmatter, estimate_context_cost, check_missing_files, _detect_overlapping_descriptions, audit_skill"
+      ],
+      "tests": [
+        "backend/tests/test_skill_audit.py"
+      ]
     },
     {
       "id": "company-context-pack",
