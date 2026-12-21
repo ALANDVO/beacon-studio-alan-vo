@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-marketplace-core
+skill-audit-engine
 
 ## Roadmap
 
@@ -52,13 +52,17 @@ Tests: `backend/tests/test_marketplace.py::test_plugin_crud`, `backend/tests/tes
 
 ### skill-audit-engine — Skill Audit Engine (Static Analysis)
 
-Status: planned
+Status: done
 
 Acceptance:
 - Parses SKILL.md frontmatter and body
 - Detects overlapping/vague descriptions
 - Reports context cost estimates
 - Flags missing files referenced in skill
+
+Implementation: `backend/app/services/audit.py - parse_skill_frontmatter, estimate_context_cost, check_missing_files, _detect_overlapping_descriptions, audit_skill`
+
+Tests: `backend/tests/test_skill_audit.py`
 
 ### company-context-pack — Company Context Pack Generator
 
