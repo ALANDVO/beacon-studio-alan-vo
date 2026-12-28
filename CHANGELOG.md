@@ -1,6 +1,33 @@
 # Changelog
 
+## 1.10.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.9.0 — work-in-progress checkpoint
+
+
+
+## [Unreleased]
+
+### Added
+- Company Context Pack Generator: interactive interview flow via API endpoint
+  - POST /api/v1/context-pack/generate accepts company_name, description, target_market, value_prop, and optional fields (pricing, competitors, differentiators, go_to_market, team, metrics)
+  - Generates company_context.md and per-section markdown files in output directory
+  - Marks unknown/unsourced required fields with ⚠️ prefix and [UNKNOWN - Required field not provided] content
+  - Uses existing ContextSection, ContextPack, generate_context_pack, and DEFAULT_QUESTIONS from backend/app/services/context.py
+
+### Changed
+- Updated PLAN.md to mark company-context-pack as in_progress
+- Updated feature-plan.json company-context-pack status to in_progress
+
+### Fixed
+- Fixed router.py double-prefix issue with context_pack endpoint
+- Fixed context_pack.py API router to remove redundant /context-pack prefix
+
+Known issues: STATUS.md.
+
+
 
 Partial code published for continued development. Known issues: STATUS.md.
 

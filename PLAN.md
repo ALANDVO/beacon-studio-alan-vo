@@ -66,12 +66,16 @@ Tests: `backend/tests/test_skill_audit.py`
 
 ### company-context-pack — Company Context Pack Generator
 
-Status: planned
+Status: in_progress
 
 Acceptance:
-- Interactive interview flow
-- Generates context/ folder with agent-readable files
-- Marks unknowns and unsourced results explicitly
+- Interactive interview flow via /api/v1/context-pack/generate endpoint
+- Generates context/ folder with agent-readable markdown files
+- Marks unknowns and unsourced results explicitly with ⚠️ prefix and is_unknown flag
+
+Implementation: `backend/app/services/context.py - ContextSection, ContextPack, generate_context_pack, DEFAULT_QUESTIONS, to_files`, `backend/app/api/v1/context_pack.py - generate_context_pack_endpoint`, `backend/app/api/v1/router.py - include context_pack router`
+
+Tests: `backend/tests/test_context_pack.py - test_generate_context_pack_full, test_generate_context_pack_missing_required, test_generate_context_pack_unknown_fields`
 
 ### gtm-scorers — GTM Scorers: Offer Stack & Proof Assets
 
